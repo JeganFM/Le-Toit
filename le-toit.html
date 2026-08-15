@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Toit — French for beginners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#101B36;
+  --night-2:#0A1126;
+  --night-3:#1B2A4E;
+  --draft:rgba(127,199,217,.28);
+  --cyan:#7FC7D9;
+  --window:#E9DBAC;
+  --window-2:#D3C288;
+  --ink:#16203C;
+  --ladder:#69BE7B;
+  --chute:#E0574B;
+  --p0:#E0574B;
+  --p1:#7FC7D9;
+  --display:"Syne",system-ui,sans-serif;
+  --body:"DM Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;padding:18px 14px 46px;
+  background:var(--night);
+  background-image:
+    radial-gradient(ellipse at 50% 110%,rgba(127,199,217,.14),transparent 58%),
+    repeating-linear-gradient(0deg,rgba(127,199,217,.05) 0 1px,transparent 1px 32px),
+    repeating-linear-gradient(90deg,rgba(127,199,217,.05) 0 1px,transparent 1px 32px);
+  color:#D6E2EC;
+  font-family:var(--body);font-size:15px;line-height:1.5;
+}
+.wrap{max-width:760px;margin:0 auto}
+
+header{margin-bottom:14px}
+h1{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(32px,8vw,54px);line-height:.95;margin:0;
+  color:var(--window);letter-spacing:-.02em;
+}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);margin:7px 0 0;opacity:.8}
+
+/* board + floor labels */
+.stage{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}
+.floors{display:grid;grid-template-rows:repeat(7,1fr);gap:3px}
+.fl{
+  display:flex;align-items:center;justify-content:flex-end;
+  font-family:var(--mono);font-size:min(1.6vw,10px);
+  letter-spacing:.05em;text-align:right;color:var(--cyan);opacity:.75;
+  max-width:80px;line-height:1.15;
+}
+.board{
+  position:relative;
+  display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(7,1fr);
+  aspect-ratio:6/7;gap:3px;padding:3px;
+  background:rgba(0,0,0,.3);
+  border:1px solid var(--draft);
+}
+.sq{
+  position:relative;
+  background:linear-gradient(155deg,var(--window),var(--window-2));
+  color:var(--ink);
+  display:flex;align-items:flex-start;justify-content:flex-start;
+  padding:3px 4px;
+  font-family:var(--mono);font-size:min(2vw,12px);font-weight:500;
+}
+.sq.dim{background:linear-gradient(155deg,#2A3A60,#1D2A4A);color:rgba(214,226,236,.55)}
+.sq.finish{background:linear-gradient(155deg,#F0E3B8,#D9BE6A);box-shadow:inset 0 0 0 2px var(--chute)}
+.sq.here{box-shadow:inset 0 0 0 3px var(--cyan)}
+.sq.finish.here{box-shadow:inset 0 0 0 3px var(--cyan)}
+.mark{position:absolute;bottom:2px;right:4px;font-size:min(2.6vw,15px);line-height:1;font-weight:700}
+.mark.up{color:var(--ladder)}
+.mark.down{color:var(--chute)}
+svg.links{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none}
+.tok{
+  position:absolute;top:50%;left:50%;
+  width:min(3.4vw,20px);height:min(3.4vw,20px);border-radius:50%;
+  border:2px solid rgba(10,17,38,.65);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:min(1.8vw,10px);font-weight:700;color:rgba(10,17,38,.8);
+}
+.tok.a{background:var(--p0);transform:translate(-108%,-30%)}
+.tok.b{background:var(--p1);transform:translate(8%,-30%)}
+
+/* panel */
+.panel{
+  margin-top:14px;border:1px solid var(--draft);background:var(--night-2);
+  padding:16px 18px;text-align:center;
+}
+.turn{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin:0 0 10px}
+.die{
+  width:56px;height:56px;margin:0 auto 12px;
+  background:var(--window);color:var(--ink);
+  font-family:var(--display);font-weight:800;font-size:30px;
+  display:flex;align-items:center;justify-content:center;
+}
+.say{background:rgba(127,199,217,.09);border-left:3px solid var(--cyan);padding:9px 13px;text-align:left;margin:0 auto 8px;max-width:460px}
+.say .lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);display:block}
+.say .fr{font-size:18px;font-weight:700;display:block;margin-top:2px;color:var(--window)}
+.say .en{font-size:12.5px;color:rgba(214,226,236,.6);display:block;font-style:italic}
+.say.up{border-left-color:var(--ladder)}
+.say.up .lab{color:var(--ladder)}
+.say.down{border-left-color:var(--chute)}
+.say.down .lab{color:var(--chute)}
+.big{font-family:var(--display);font-weight:800;font-size:26px;color:var(--window);margin:0 0 10px}
+
+button{
+  font-family:var(--body);font-weight:700;font-size:13px;
+  letter-spacing:.1em;text-transform:uppercase;
+  background:var(--cyan);color:var(--night-2);
+  border:1.5px solid var(--cyan);padding:10px 22px;cursor:pointer;
+}
+button:hover{background:#9BD8E6;border-color:#9BD8E6}
+button:focus-visible{outline:2px solid var(--window);outline-offset:3px}
+button.ghost{background:transparent;color:#D6E2EC;border-color:rgba(214,226,236,.45)}
+button.ghost:hover{background:#D6E2EC;color:var(--night-2);border-color:#D6E2EC}
+
+.names{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.who{border:1px solid var(--draft);padding:10px 13px;background:rgba(0,0,0,.16);display:flex;align-items:center;gap:9px}
+.who.on{border-color:var(--cyan);background:rgba(127,199,217,.1)}
+.pip{width:13px;height:13px;border-radius:50%;flex:none}
+.who input{
+  font-family:var(--display);font-weight:600;font-size:17px;
+  background:transparent;border:none;border-bottom:1px dashed rgba(214,226,236,.35);
+  color:var(--window);width:100%;padding:0 0 2px;
+}
+.who input:focus{outline:2px solid var(--cyan);outline-offset:3px}
+.at{font-family:var(--mono);font-size:11px;color:rgba(214,226,236,.55);white-space:nowrap}
+
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.bar label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(214,226,236,.6);display:flex;align-items:center;gap:6px;cursor:pointer}
+details{margin-top:14px;border:1px solid var(--draft);background:rgba(0,0,0,.16)}
+summary{padding:11px 14px;cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--cyan)}
+.rule{padding:0 14px 14px;margin:0;font-size:14px;color:rgba(214,226,236,.75)}
+.kit{list-style:none;margin:0;padding:0 14px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:2px 20px}
+.kit li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted rgba(214,226,236,.16);padding:4px 0;font-size:14px}
+.kit .e{color:rgba(214,226,236,.5);font-style:italic;font-size:12px;text-align:right}
+.hide-en .en,.hide-en .e{display:none}
+
+@media (max-width:600px){
+  .names{grid-template-columns:1fr}
+  .fl{font-size:7.5px;max-width:52px}
+  .sq{font-size:2.6vw}
+  .tok{width:4.4vw;height:4.4vw;font-size:2.2vw}
+  .say .fr{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+
+  <header>
+    <h1>Le Toit</h1>
+    <p class="tag">Serpents et échelles · un casse en français · débutant</p>
+  </header>
+
+  <div class="stage">
+    <div class="floors" id="floors"></div>
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="panel" id="panel"></div>
+
+  <div class="names">
+    <div class="who" id="w0">
+      <span class="pip" style="background:var(--p0)"></span>
+      <input type="text" id="nm0" placeholder="Complice 1" autocomplete="off">
+      <span class="at" id="at0">case 1</span>
+    </div>
+    <div class="who" id="w1">
+      <span class="pip" style="background:var(--p1)"></span>
+      <input type="text" id="nm1" placeholder="Complice 2" autocomplete="off">
+      <span class="at" id="at1">case 1</span>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="ghost" id="reset">Recommencer</button>
+    <label><input type="checkbox" id="en-toggle" checked> Afficher l'anglais</label>
+  </div>
+
+  <details open>
+    <summary>Les règles — 20 seconds</summary>
+    <p class="rule">You both start in the basement. Roll one die, move up through the building, and read the French out loud on every square you land on. Green means a shortcut up. Red means something went wrong and you slide back down. First one onto the roof gets away.</p>
+  </details>
+
+  <details>
+    <summary>Kit de survie</summary>
+    <ul class="kit">
+      <li><span>À toi.</span><span class="e">Your turn.</span></li>
+      <li><span>J'ai fait ____.</span><span class="e">I rolled a ___.</span></li>
+      <li><span>Je monte.</span><span class="e">I go up.</span></li>
+      <li><span>Je descends.</span><span class="e">I go down.</span></li>
+      <li><span>Où es-tu ?</span><span class="e">Where are you?</span></li>
+      <li><span>Je suis à la case ____.</span><span class="e">I'm on square ___.</span></li>
+      <li><span>Zut !</span><span class="e">Damn!</span></li>
+      <li><span>C'est pas grave.</span><span class="e">Never mind.</span></li>
+      <li><span>Je gagne !</span><span class="e">I'm winning!</span></li>
+      <li><span>On s'en est sortis.</span><span class="e">We got away with it.</span></li>
+    </ul>
+  </details>
+</div>
+
+<script>
+/* ---------- French numbers ---------- */
+const U=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"];
+const T={20:"vingt",30:"trente",40:"quarante",50:"cinquante",60:"soixante"};
+function frNum(n){
+  if(n<20) return U[n];
+  if(n<70){const t=Math.floor(n/10)*10,r=n%10;
+    if(r===0) return T[t];
+    if(r===1) return T[t]+" et un";
+    return T[t]+"-"+U[r];}
+  if(n<80){const r=n-60; return r===11?"soixante et onze":"soixante-"+U[r];}
+  const r=n-80; return r===0?"quatre-vingts":"quatre-vingt-"+U[r];
+}
+
+/* ---------- board ---------- */
+const N=42, COLS=6, ROWS=7;
+const FLOORS=[
+  ["Le sous-sol","basement"],
+  ["Le rez-de-chaussée","ground floor"],
+  ["Le 1ᵉʳ étage","1st floor"],
+  ["Le 2ᵉ étage","2nd floor"],
+  ["Le 3ᵉ étage","3rd floor"],
+  ["Le 4ᵉ étage","4th floor"],
+  ["Le toit","the roof"]
+];
+const UP={
+  3:{to:14,fr:"Je trouve une bouche d'aération",en:"I find an air vent"},
+  8:{to:21,fr:"Je prends l'ascenseur de service",en:"I take the service lift"},
+  17:{to:29,fr:"Je trouve une corde",en:"I find a rope"},
+  24:{to:35,fr:"Je vois un tunnel",en:"I see a tunnel"},
+  31:{to:40,fr:"Je trouve l'échelle de secours",en:"I find the fire escape"}
+};
+const DOWN={
+  12:{to:5,fr:"Un gardien me voit",en:"A guard sees me"},
+  22:{to:9,fr:"L'alarme sonne",en:"The alarm goes off"},
+  28:{to:16,fr:"Je fais tomber le sac",en:"I drop the bag"},
+  34:{to:20,fr:"Un chien arrive",en:"A dog turns up"},
+  39:{to:27,fr:"Une caméra me repère",en:"A camera spots me"}
+};
+const LINES={
+  1:["On commence. Bonne chance !","Here we go. Good luck!"],
+  2:["Je vois une porte.","I see a door."],
+  4:["Il fait noir ici.","It's dark in here."],
+  5:["J'écoute. Rien.","I listen. Nothing."],
+  6:["Je compte : un, deux, trois.","I count: one, two, three."],
+  7:["Il y a un grand carton.","There's a big box."],
+  9:["Je marche doucement.","I walk slowly."],
+  10:["Une lampe. Je l'éteins.","A lamp. I turn it off."],
+  11:["Je vois un escalier.","I see a staircase."],
+  13:["Je respire. Ça va.","I breathe. I'm okay."],
+  14:["Ouf ! Je suis en haut.","Phew! I'm up top."],
+  15:["Une porte fermée.","A closed door."],
+  16:["J'ai la clé.","I have the key."],
+  18:["Un bureau. Personne.","An office. Nobody."],
+  19:["Je prends un stylo. Pourquoi ? Je ne sais pas.","I take a pen. Why? I don't know."],
+  20:["J'entends quelque chose.","I hear something."],
+  21:["L'ascenseur s'arrête ici.","The lift stops here."],
+  23:["Je cache le sac.","I hide the bag."],
+  25:["Une fenêtre. Il pleut.","A window. It's raining."],
+  26:["Je vois la rue en bas.","I see the street below."],
+  27:["Je suis fatigué(e).","I'm tired."],
+  29:["La corde tient bon.","The rope holds."],
+  30:["Le coffre est tout près.","The safe is very close."],
+  32:["Des billets ! Je les prends.","Banknotes! I'll take them."],
+  33:["Un chat noir. Bonjour, toi.","A black cat. Hello, you."],
+  35:["Le tunnel se termine ici.","The tunnel ends here."],
+  36:["Je vois les diamants.","I see the diamonds."],
+  37:["Je remplis le sac.","I fill the bag."],
+  38:["Vite ! Je monte.","Quick! I'm going up."],
+  40:["Presque fini. Courage.","Almost done. Hang in there."],
+  41:["Je vois le ciel.","I can see the sky."],
+  42:["Le toit ! On s'en est sortis !","The roof! We got away with it!"]
+};
+function cell(n){
+  const i=n-1, r=Math.floor(i/COLS), c0=i%COLS;
+  const col = r%2===0 ? c0 : COLS-1-c0;
+  return {r,col,x:col*100+50,y:(ROWS-1-r)*100+50};
+}
+
+/* ---------- state ---------- */
+const KEY="toit:v1";
+let S={names:["",""],at:[1,1],turn:0,showEn:true,step:"roll",die:0,msg:null,winner:null};
+async function load(){ try{const r=await window.storage.get(KEY); if(r&&r.value) S=Object.assign(S,JSON.parse(r.value));}catch(e){} }
+async function save(){ try{await window.storage.set(KEY,JSON.stringify(S));}catch(e){} }
+const name=i=>S.names[i]?.trim() || (i===0?"Complice 1":"Complice 2");
+
+/* ---------- draw ---------- */
+function drawFloors(){
+  document.getElementById("floors").innerHTML=
+    FLOORS.slice().reverse().map(f=>`<div class="fl">${f[0]}</div>`).join("");
+}
+function drawBoard(){
+  const bd=document.getElementById("board");
+  bd.innerHTML="";
+  for(let n=1;n<=N;n++){
+    const {r,col}=cell(n);
+    const d=document.createElement("div");
+    const cls=["sq"];
+    if(UP[n]||DOWN[n]) cls.push("dim");
+    if(n===N) cls.push("finish");
+    if(S.at[0]===n||S.at[1]===n) cls.push("here");
+    d.className=cls.join(" ");
+    d.style.gridRow=ROWS-r; d.style.gridColumn=col+1;
+    let s=`${n}`;
+    if(UP[n]) s+=`<span class="mark up">▲</span>`;
+    if(DOWN[n]) s+=`<span class="mark down">▼</span>`;
+    if(S.at[0]===n) s+=`<div class="tok a">1</div>`;
+    if(S.at[1]===n) s+=`<div class="tok b">2</div>`;
+    d.innerHTML=s;
+    bd.appendChild(d);
+  }
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("class","links");
+  svg.setAttribute("viewBox",`0 0 ${COLS*100} ${ROWS*100}`);
+  svg.setAttribute("preserveAspectRatio","none");
+  let paths="";
+  Object.keys(UP).forEach(k=>{
+    const a=cell(+k), b=cell(UP[k].to);
+    const dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy);
+    const px=-dy/L*9, py=dx/L*9;
+    paths+=`<line x1="${a.x+px}" y1="${a.y+py}" x2="${b.x+px}" y2="${b.y+py}" stroke="var(--ladder)" stroke-width="3" opacity=".85"/>
+            <line x1="${a.x-px}" y1="${a.y-py}" x2="${b.x-px}" y2="${b.y-py}" stroke="var(--ladder)" stroke-width="3" opacity=".85"/>`;
+    const rungs=Math.max(3,Math.round(L/34));
+    for(let i=1;i<rungs;i++){
+      const t=i/rungs, cx=a.x+dx*t, cy=a.y+dy*t;
+      paths+=`<line x1="${cx+px}" y1="${cy+py}" x2="${cx-px}" y2="${cy-py}" stroke="var(--ladder)" stroke-width="2.4" opacity=".7"/>`;
+    }
+  });
+  Object.keys(DOWN).forEach(k=>{
+    const a=cell(+k), b=cell(DOWN[k].to);
+    const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    const dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy);
+    const cx=mx-dy/L*48, cy=my+dx/L*48;
+    paths+=`<path d="M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}" fill="none" stroke="var(--chute)" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+            <circle cx="${a.x}" cy="${a.y}" r="8" fill="var(--chute)" opacity=".9"/>`;
+  });
+  svg.innerHTML=paths;
+  bd.appendChild(svg);
+}
+function drawWho(){
+  [0,1].forEach(i=>{
+    document.getElementById("w"+i).classList.toggle("on",S.turn===i && !S.winner);
+    document.getElementById("at"+i).textContent="case "+S.at[i];
+  });
+}
+function say(lab,fr,en,cls){
+  return `<div class="say ${cls||""}"><span class="lab">${lab}</span><span class="fr">${fr}</span><span class="en">${en}</span></div>`;
+}
+function drawPanel(){
+  const el=document.getElementById("panel"), p=S.turn;
+  if(S.winner!==null){
+    el.innerHTML=`<p class="big">Le toit !</p>`+
+      say(`${name(S.winner)} dit`,"J'y suis. On s'en est sortis !","I made it. We got away with it!")+
+      `<button id="again">Rejouer</button>`;
+    document.getElementById("again").onclick=newGame;
+    return;
+  }
+  if(S.step==="roll"){
+    el.innerHTML=`<p class="turn">Tour de ${name(p)}</p>
+      <div class="die">${S.die||"·"}</div>`+
+      say("Dis","À moi ! Je lance le dé.","My turn! I'll roll the die.")+
+      `<button id="roll">Lancer le dé</button>`;
+    document.getElementById("roll").onclick=roll;
+    return;
+  }
+  el.innerHTML=`<p class="turn">Tour de ${name(p)}</p><div class="die">${S.die}</div>`+S.msg+
+    `<button id="done">Fin du tour</button>`;
+  document.getElementById("done").onclick=endTurn;
+}
+function paint(){ drawBoard(); drawWho(); drawPanel(); save(); }
+
+/* ---------- play ---------- */
+function roll(){
+  const p=S.turn;
+  S.die=1+Math.floor(Math.random()*6);
+  let to=S.at[p]+S.die;
+  if(to>N) to=N;
+  let m=say("Dis",`J'ai fait ${frNum(S.die)}.`,`I rolled a ${S.die}.`)+
+        say("Puis dis",`Je suis à la case ${frNum(to)}.`,`I'm on square ${to}.`);
+  if(UP[to]){
+    const u=UP[to];
+    m+=say("Une échelle !",`${u.fr} ! Je monte à la case ${frNum(u.to)}.`,`${u.en}! I go up to square ${u.to}.`,"up");
+    to=u.to;
+  } else if(DOWN[to]){
+    const d=DOWN[to];
+    m+=say("Zut !",`${d.fr} ! Je descends à la case ${frNum(d.to)}.`,`${d.en}! I go down to square ${d.to}.`,"down");
+    to=d.to;
+  }
+  const line=LINES[to];
+  if(line) m+=say("Lis à voix haute",line[0],line[1]);
+  S.at[p]=to;
+  if(to===N) S.winner=p;
+  S.step="read"; S.msg=m;
+  paint();
+}
+function endTurn(){
+  S.step="roll"; S.msg=null; S.die=0;
+  S.turn=1-S.turn;
+  paint();
+}
+function newGame(){
+  S={...S,at:[1,1],turn:0,step:"roll",die:0,msg:null,winner:null};
+  paint();
+}
+
+/* ---------- boot ---------- */
+(async function(){
+  await load();
+  S.step="roll"; S.msg=null;
+  drawFloors();
+  [0,1].forEach(i=>{
+    const el=document.getElementById("nm"+i);
+    el.value=S.names[i];
+    el.oninput=()=>{ S.names[i]=el.value; drawPanel(); save(); };
+  });
+  const t=document.getElementById("en-toggle");
+  t.checked=S.showEn;
+  document.getElementById("root").classList.toggle("hide-en",!S.showEn);
+  t.onchange=()=>{ S.showEn=t.checked; document.getElementById("root").classList.toggle("hide-en",!S.showEn); save(); };
+  document.getElementById("reset").onclick=newGame;
+  paint();
+})();
+</script>
+</body>
+</html>
